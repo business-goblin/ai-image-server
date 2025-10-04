@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Generator</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      max-width: 700px;
+      width: 100%;
+      padding: 2rem;
+    }
+    
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 2rem;
+      font-size: 1.8rem;
+    }
+    
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #555;
+      font-weight: 500;
+    }
+    
+    textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      resize: vertical;
+      min-height: 100px;
+      font-family: inherit;
+    }
+    
+    textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .resolution-group {
+      margin-bottom: 1.5rem;
+    }
+    
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    
+    .preset-btn {
+      padding: 0.5rem;
+      background: white;
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    
+    .preset-btn:hover {
+      border-color: #667eea;
+      background: #f8f9ff;
+    }
+    
+    .preset-btn.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+    
+    .preset-label {
+      display: block;
+      font-weight: 600;
+    }
+    
+    .preset-dims {
+      font-size: 0.8rem;
+      opacity: 0.8;
+    }
+    
+    .custom-resolution {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    
+    .custom-resolution input {
+      padding: 0.5rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+    
+    .custom-resolution input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .custom-resolution span {
+      text-align: center;
+      color: #888;
+    }
+    
+    /* Advanced settings */
+    .advanced-toggle {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    
+    .advanced-toggle:hover {
+      color: #667eea;
+    }
+    
+    .arrow {
+      display: inline-block;
+      margin-right: 0.5rem;
+      transition: transform 0.2s;
+    }
+    
+    .arrow.open {
+      transform: rotate(90deg);
+    }
+    
+    .advanced-settings {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+    
+    .advanced-settings.open {
+      display: block;
+    }
+    
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    
+    .checkbox-group input[type="checkbox"] {
+      margin-right: 0.5rem;
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+    
+    .checkbox-group label {
+      margin-bottom: 0;
+      cursor: pointer;
+    }
+    
+    .slider-group {
+      margin-bottom: 1rem;
+    }
+    
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    input[type="range"] {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #e0e0e0;
+      border-radius: 3px;
+      outline: none;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      background: #667eea;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      background: #667eea;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    
+    .slider-value {
+      min-width: 40px;
+      text-align: center;
+      font-weight: 600;
+      color: #667eea;
+    }
+    
+    button {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .status {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      border-radius: 8px;
+      text-align: center;
+    }
+    
+    .status.loading {
+      background: #e3f2fd;
+      color: #1976d2;
+    }
+    
+    .status.error {
+      background: #ffebee;
+      color: #c62828;
+    }
+    
+    .image-container {
+      margin-top: 2rem;
+      text-align: center;
+    }
+    
+    .image-container img {
+      max-width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    .metadata {
+      margin-top: 1rem;
+      padding: 0.75rem;
+      background: #f8f9fa;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #666;
+      text-align: left;
+    }
+    
+    .metadata-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.25rem;
+    }
+    
+    .metadata-item:last-child {
+      margin-bottom: 0;
+    }
+    
+    .metadata-label {
+      font-weight: 500;
+    }
+    
+    .metadata-value {
+      font-family: monospace;
+    }
+    
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Image Generator</h1>
+    
+    <div class="form-group">
+      <label for="prompt">Describe your image</label>
+      <textarea 
+        id="prompt" 
+        placeholder="A serene lake surrounded by mountains at sunset, photorealistic"
+      ></textarea>
+    </div>
+    
+    <div class="resolution-group">
+      <label>Resolution</label>
+      <div class="preset-grid">
+        <button class="preset-btn" data-width="512" data-height="512">
+          <span class="preset-label">Square</span>
+          <span class="preset-dims">512×512</span>
+        </button>
+        <button class="preset-btn" data-width="768" data-height="768">
+          <span class="preset-label">Square HD</span>
+          <span class="preset-dims">768×768</span>
+        </button>
+        <button class="preset-btn active" data-width="1024" data-height="1024">
+          <span class="preset-label">Square XL</span>
+          <span class="preset-dims">1024×1024</span>
+        </button>
+        <button class="preset-btn" data-width="1280" data-height="720">
+          <span class="preset-label">HD</span>
+          <span class="preset-dims">1280×720</span>
+        </button>
+        <button class="preset-btn" data-width="1920" data-height="1080">
+          <span class="preset-label">Full HD</span>
+          <span class="preset-dims">1920×1080</span>
+        </button>
+        <button class="preset-btn" data-width="1366" data-height="768">
+          <span class="preset-label">Laptop</span>
+          <span class="preset-dims">1366×768</span>
+        </button>
+        <button class="preset-btn" data-width="768" data-height="1024">
+          <span class="preset-label">Portrait</span>
+          <span class="preset-dims">768×1024</span>
+        </button>
+        <button class="preset-btn" data-width="1024" data-height="768">
+          <span class="preset-label">Landscape</span>
+          <span class="preset-dims">1024×768</span>
+        </button>
+        <button class="preset-btn" data-width="custom" data-height="custom">
+          <span class="preset-label">Custom</span>
+          <span class="preset-dims">Any size</span>
+        </button>
+      </div>
+      
+      <div class="custom-resolution" id="customResolution" style="display: none;">
+        <input type="number" id="customWidth" placeholder="Width" min="256" max="2048" value="1024">
+        <input type="number" id="customHeight" placeholder="Height" min="256" max="2048" value="1024">
+        <span>pixels</span>
+      </div>
+    </div>
+    
+    <div class="advanced-toggle" id="advancedToggle">
+      <span class="arrow">▶</span>
+      <span>Advanced Settings</span>
+    </div>
+    
+    <div class="advanced-settings" id="advancedSettings">
+      <div class="slider-group">
+        <label>Inference Steps</label>
+        <div class="slider-container">
+          <input type="range" id="steps" min="1" max="8" value="4">
+          <span class="slider-value" id="stepsValue">4</span>
+        </div>
+        <small style="color: #888; display: block; margin-top: 0.25rem;">
+          Schnell is optimized for 4 steps. More steps = slower but potentially better quality.
+        </small>
+      </div>
+      
+      <div class="checkbox-group">
+        <input type="checkbox" id="randomSeed" checked>
+        <label for="randomSeed">Random seed (different image each time)</label>
+      </div>
+      
+      <div class="form-group" id="seedGroup" style="display: none;">
+        <label for="seed">Fixed Seed (0 - 2147483647)</label>
+        <input type="number" id="seed" min="0" max="2147483647" value="42" style="width: 100%; padding: 0.5rem; border: 2px solid #e0e0e0; border-radius: 6px;">
+        <small style="color: #888; display: block; margin-top: 0.25rem;">
+          Same seed + prompt = same image
+        </small>
+      </div>
+    </div>
+    
+    <button id="generate">Generate Image</button>
+    
+    <div id="status" class="status hidden"></div>
+    
+    <div id="result" class="image-container hidden">
+      <img id="output" alt="Generated image">
+      <div class="metadata" id="metadata">
+        <div class="metadata-item">
+          <span class="metadata-label">Dimensions:</span>
+          <span class="metadata-value" id="metaDimensions"></span>
+        </div>
+        <div class="metadata-item">
+          <span class="metadata-label">Seed:</span>
+          <span class="metadata-value" id="metaSeed"></span>
+        </div>
+        <div class="metadata-item">
+          <span class="metadata-label">Steps:</span>
+          <span class="metadata-value" id="metaSteps"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Elements
+    const generateBtn = document.getElementById('generate');
+    const promptInput = document.getElementById('prompt');
+    const statusDiv = document.getElementById('status');
+    const resultDiv = document.getElementById('result');
+    const outputImg = document.getElementById('output');
+    const advancedToggle = document.getElementById('advancedToggle');
+    const advancedSettings = document.getElementById('advancedSettings');
+    const stepsSlider = document.getElementById('steps');
+    const stepsValue = document.getElementById('stepsValue');
+    const randomSeedCheckbox = document.getElementById('randomSeed');
+    const seedGroup = document.getElementById('seedGroup');
+    const seedInput = document.getElementById('seed');
+    const metaDimensions = document.getElementById('metaDimensions');
+    const metaSeed = document.getElementById('metaSeed');
+    const metaSteps = document.getElementById('metaSteps');
+    const customResolution = document.getElementById('customResolution');
+    const customWidth = document.getElementById('customWidth');
+    const customHeight = document.getElementById('customHeight');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+    
+    // Track active resolution
+    let activeWidth = 1024;
+    let activeHeight = 1024;
+    let isCustom = false;
+    
+    // Resolution presets
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        // Remove active class from all
+        presetBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        const width = btn.dataset.width;
+        const height = btn.dataset.height;
+        
+        if (width === 'custom') {
+          customResolution.style.display = 'grid';
+          isCustom = true;
+          activeWidth = parseInt(customWidth.value);
+          activeHeight = parseInt(customHeight.value);
+        } else {
+          customResolution.style.display = 'none';
+          isCustom = false;
+          activeWidth = parseInt(width);
+          activeHeight = parseInt(height);
+        }
+      });
+    });
+    
+    // Custom resolution inputs
+    customWidth.addEventListener('input', () => {
+      if (isCustom) activeWidth = parseInt(customWidth.value) || 1024;
+    });
+    
+    customHeight.addEventListener('input', () => {
+      if (isCustom) activeHeight = parseInt(customHeight.value) || 1024;
+    });
+    
+    // Advanced settings toggle
+    advancedToggle.addEventListener('click', () => {
+      const arrow = advancedToggle.querySelector('.arrow');
+      arrow.classList.toggle('open');
+      advancedSettings.classList.toggle('open');
+    });
+    
+    // Steps slider
+    stepsSlider.addEventListener('input', (e) => {
+      stepsValue.textContent = e.target.value;
+    });
+    
+    // Random seed checkbox
+    randomSeedCheckbox.addEventListener('change', (e) => {
+      seedGroup.style.display = e.target.checked ? 'none' : 'block';
+    });
+    
+    // Generate button
+    generateBtn.addEventListener('click', async () => {
+      const prompt = promptInput.value.trim();
+      
+      if (!prompt) {
+        showStatus('Please describe what you want to generate', 'error');
+        return;
+      }
+      
+      generateBtn.disabled = true;
+      showStatus('Creating your image... This may take a moment', 'loading');
+      resultDiv.classList.add('hidden');
+      
+      // Get current resolution
+      if (isCustom) {
+        activeWidth = parseInt(customWidth.value) || 1024;
+        activeHeight = parseInt(customHeight.value) || 1024;
+      }
+      
+      const payload = {
+        prompt,
+        width: activeWidth,
+        height: activeHeight,
+        num_inference_steps: parseInt(stepsSlider.value)
+      };
+      
+      // Add seed if not random
+      if (!randomSeedCheckbox.checked) {
+        payload.seed = parseInt(seedInput.value) || 42;
+      }
+      
+      try {
+        const response = await fetch('/generate-image', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          outputImg.src = data.image;
+          
+          // Update metadata
+          metaDimensions.textContent = `${data.metadata.width} × ${data.metadata.height}`;
+          metaSeed.textContent = data.metadata.seed;
+          metaSteps.textContent = data.metadata.steps;
+          
+          resultDiv.classList.remove('hidden');
+          statusDiv.classList.add('hidden');
+          
+          // Save seed for reuse if user wants
+          if (randomSeedCheckbox.checked) {
+            seedInput.value = data.metadata.seed;
+          }
+        } else {
+          showStatus(data.error || 'Failed to generate image', 'error');
+        }
+      } catch (error) {
+        showStatus('Connection error. Is the server running?', 'error');
+      } finally {
+        generateBtn.disabled = false;
+      }
+    });
+    
+    function showStatus(message, type) {
+      statusDiv.textContent = message;
+      statusDiv.className = `status ${type}`;
+      statusDiv.classList.remove('hidden');
+    }
+    
+    // Allow Enter key to submit (Ctrl/Cmd+Enter)
+    promptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+        generateBtn.click();
+      }
+    });
+  </script>
+</body>
+</html>
